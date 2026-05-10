@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ПРОКАЧКА">
+<meta name="theme-color" content="#0a0a0f">
+<title>ПРОКАЧКА — 3 месяца</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --card: #1a1a27;
+    --border: #2a2a40;
+    --accent: #ff4d00;
+    --accent2: #ff9500;
+    --done: #00e676;
+    --text: #f0f0f0;
+    --muted: #666680;
+    --shoulder: #ff4d00;
+    --tricep: #ff9500;
+    --chest: #6c63ff;
+    --back: #00bcd4;
+    --legs: #e91e63;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  .week-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--surface);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* MONTH TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 12px 8px;
+    text-align: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* WEEK SECTION */
+  .content {
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .week-section {
+    margin-bottom: 20px;
+  }
+
+  .week-header {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .week-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* WORKOUT CARD */
+  .workout-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .workout-card.completed {
+    border-color: var(--done);
+    opacity: 0.7;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    gap: 12px;
+    user-select: none;
+  }
+
+  .day-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--accent);
+    min-width: 36px;
+  }
+
+  .workout-card.completed .day-num { color: var(--done); }
+
+  .card-info { flex: 1; }
+
+  .card-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 2px;
+    line-height: 1.2;
+  }
+
+  .card-subtitle {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .tag {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .tag.shoulder { background: rgba(255,77,0,0.2); color: var(--shoulder); border: 1px solid rgba(255,77,0,0.3); }
+  .tag.tricep { background: rgba(255,149,0,0.2); color: var(--tricep); border: 1px solid rgba(255,149,0,0.3); }
+  .tag.chest { background: rgba(108,99,255,0.2); color: var(--chest); border: 1px solid rgba(108,99,255,0.3); }
+  .tag.back { background: rgba(0,188,212,0.2); color: var(--back); border: 1px solid rgba(0,188,212,0.3); }
+  .tag.legs { background: rgba(233,30,99,0.2); color: var(--legs); border: 1px solid rgba(233,30,99,0.3); }
+
+  .toggle-icon {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .workout-card.open .toggle-icon { transform: rotate(180deg); }
+
+  /* EXERCISES LIST */
+  .exercises {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .workout-card.open .exercises { display: block; }
+
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(42,42,64,0.5);
+    cursor: pointer;
+  }
+
+  .exercise-item:last-child { border-bottom: none; }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 13px;
+  }
+
+  .exercise-item.checked .checkbox {
+    background: var(--done);
+    border-color: var(--done);
+  }
+
+  .ex-info { flex: 1; }
+
+  .ex-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .exercise-item.checked .ex-name {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .ex-sets {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .ex-muscle {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* DONE BUTTON */
+  .done-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .done-btn:hover, .done-btn:active {
+    border-color: var(--done);
+    color: var(--done);
+    background: rgba(0,230,118,0.05);
+  }
+
+  .workout-card.completed .done-btn {
+    border-color: var(--done);
+    color: var(--done);
+    background: rgba(0,230,118,0.08);
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+
+  /* REST DAY */
+  .rest-card {
+    background: rgba(20,20,30,0.5);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rest-day-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    color: var(--border);
+    min-width: 36px;
+  }
+
+  .rest-text {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--done);
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 2px;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 1000;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* INSTALL HINT */
+  .install-hint {
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .install-hint .icon { font-size: 18px; flex-shrink: 0; }
+
+  .install-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 360px) {
+    .logo { font-size: 22px; }
+    .day-num { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">ПРОКАЧ<span>КА</span></div>
+  <div class="week-badge" id="currentWeekBadge">НЕДЕЛЯ 1</div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label">
+    <span>ПРОГРЕСС 3 МЕСЯЦА</span>
+    <span id="progressText">0 / 36</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showMonth(1)">МЕС. 1</div>
+  <div class="tab" onclick="showMonth(2)">МЕС. 2</div>
+  <div class="tab" onclick="showMonth(3)">МЕС. 3</div>
+</div>
+
+<div class="content">
+  <div class="install-hint" id="installHint">
+    <span class="icon">📲</span>
+    <span>Чтобы добавить на главный экран:<br><b>Safari → Поделиться → На экран "Домой"</b><br>Android: <b>меню браузера → Добавить на главный экран</b></span>
+    <button class="install-close" onclick="document.getElementById('installHint').style.display='none'">✕</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">Выполнено</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statLeft">36</div>
+      <div class="stat-label">Осталось</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statStreak">0</div>
+      <div class="stat-label">Серия</div>
+    </div>
+  </div>
+
+  <div id="workoutList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== ПРОГРАММА ТРЕНИРОВОК =====================
+// 3 дня в неделю: Пн / Ср / Пт
+// Плечи + трицепс КАЖДУЮ тренировку
+// Чередование второй группы: Грудь / Спина / Ноги
+
+const WORKOUT_TYPES = [
+  {
+    name: "ПЛЕЧИ + ГРУДЬ",
+    sub: "Жим стоя · Разводка · Отжимания",
+    tags: ["shoulder", "chest", "tricep"],
+    exercises: [
+      { name: "Жим гантелей стоя", sets: "4 × 12", muscle: "shoulder" },
+      { name: "Подъёмы в стороны", sets: "3 × 15", muscle: "shoulder" },
+      { name: "Подъёмы вперёд", sets: "3 × 12", muscle: "shoulder" },
+      { name: "Разводка лёжа", sets: "3 × 12", muscle: "chest" },
+      { name: "Отжимания широким хватом", sets: "3 × макс", muscle: "chest" },
+      { name: "Французский жим лёжа", sets: "3 × 12", muscle: "tricep" },
+      { name: "Отжимания узким хватом", sets: "3 × 12", muscle: "tricep" },
+    ]
+  },
+  {
+    name: "ПЛЕЧИ + СПИНА",
+    sub: "Тяги · Задняя дельта · Бицепс",
+    tags: ["shoulder", "back", "tricep"],
+    exercises: [
+      { name: "Жим гантелей сидя", sets: "4 × 12", muscle: "shoulder" },
+      { name: "Подъёмы в стороны в наклоне", sets: "3 × 15", muscle: "shoulder" },
+      { name: "Тяга гантели в наклоне", sets: "3 × 12 (кажд. рука)", muscle: "back" },
+      { name: "Тяга двух гантелей в наклоне", sets: "3 × 12", muscle: "back" },
+      { name: "Шраги с гантелями", sets: "3 × 15", muscle: "back" },
+      { name: "Разгибание рук из-за головы", sets: "3 × 12", muscle: "tricep" },
+      { name: "Кикбек с гантелей", sets: "3 × 12 (кажд. рука)", muscle: "tricep" },
+    ]
+  },
+  {
+    name: "ПЛЕЧИ + НОГИ",
+    sub: "Приседания · Выпады · Икры",
+    tags: ["shoulder", "legs", "tricep"],
+    exercises: [
+      { name: "Арнольд-пресс", sets: "4 × 12", muscle: "shoulder" },
+      { name: "Подъёмы в стороны", sets: "3 × 15", muscle: "shoulder" },
+      { name: "Приседания с гантелями", sets: "4 × 15", muscle: "legs" },
+      { name: "Выпады с гантелями", sets: "3 × 12 (каждая)", muscle: "legs" },
+      { name: "Румынская тяга", sets: "3 × 12", muscle: "legs" },
+      { name: "Подъёмы на носки", sets: "3 × 20", muscle: "legs" },
+      { name: "Разгибание на трицепс (лёжа)", sets: "3 × 12", muscle: "tricep" },
+    ]
+  }
+];
+
+// Прогрессия нагрузки по месяцам
+const MONTH_PROGRESSION = {
+  1: { label: "БАЗА", note: "Освоить технику" },
+  2: { label: "РОСТ", note: "Увеличить подходы" },
+  3: { label: "ПИКОВЫЙ", note: "Максимальная нагрузка" }
+};
+
+// Генерация 12 недель × 3 тренировки = 36 тренировок
+function generateWorkouts() {
+  const workouts = [];
+  let dayNum = 1;
+  for (let week = 1; week <= 12; week++) {
+    const month = week <= 4 ? 1 : week <= 8 ? 2 : 3;
+    // 3 тренировки в неделю
+    for (let d = 0; d < 3; d++) {
+      const typeIdx = (d + (week - 1)) % 3; // чередование
+      const type = WORKOUT_TYPES[typeIdx];
+      workouts.push({
+        id: `w${week}d${d}`,
+        week,
+        month,
+        dayNum: dayNum++,
+        dayLabel: ["ПН", "СР", "ПТ"][d],
+        ...type,
+        exercises: type.exercises.map((ex, i) => ({ ...ex, id: `w${week}d${d}e${i}` }))
+      });
+    }
+  }
+  return workouts;
+}
+
+const workouts = generateWorkouts();
+
+// ===================== STATE =====================
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('workoutState') || '{}'); }
+  catch { return {}; }
+}
+
+function saveState(state) {
+  localStorage.setItem('workoutState', JSON.stringify(state));
+}
+
+let state = loadState();
+// state = { workoutId: { completed: bool, exercises: {exId: bool} } }
+
+function getWState(id) {
+  if (!state[id]) state[id] = { completed: false, exercises: {} };
+  return state[id];
+}
+
+// ===================== RENDER =====================
+let currentMonth = 1;
+
+function showMonth(m) {
+  currentMonth = m;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i + 1 === m));
+  renderList();
+}
+
+function renderList() {
+  const list = document.getElementById('workoutList');
+  const monthWorkouts = workouts.filter(w => w.month === currentMonth);
+
+  // Group by week
+  const weeks = {};
+  monthWorkouts.forEach(w => {
+    if (!weeks[w.week]) weeks[w.week] = [];
+    weeks[w.week].push(w);
+  });
+
+  const prog = MONTH_PROGRESSION[currentMonth];
+
+  let html = `<div style="font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--accent2);margin-bottom:14px;padding:8px 12px;background:rgba(255,149,0,0.08);border-radius:8px;border-left:3px solid var(--accent2)">
+    ${prog.label} — ${prog.note}
+  </div>`;
+
+  Object.entries(weeks).forEach(([week, wWorkouts]) => {
+    html += `<div class="week-section">
+      <div class="week-header">НЕДЕЛЯ ${week}</div>`;
+
+    // Mon=0, Tue=1, Wed=2, Thu=3, Fri=4, Sat=5, Sun=6
+    // Training days: 0,2,4 (Mon, Wed, Fri)
+    const allDays = [0,1,2,3,4,5,6];
+    const dayNames = ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"];
+    let trainingIdx = 0;
+
+    allDays.forEach(dayIdx => {
+      if ([0,2,4].includes(dayIdx)) {
+        // Training day
+        const w = wWorkouts[trainingIdx++];
+        if (!w) return;
+        const ws = getWState(w.id);
+        const openClass = ws.open ? 'open' : '';
+        const completedClass = ws.completed ? 'completed' : '';
+
+        const exDone = w.exercises.filter(ex => ws.exercises[ex.id]).length;
+        const exTotal = w.exercises.length;
+
+        html += `<div class="workout-card ${openClass} ${completedClass}" id="card-${w.id}">
+          <div class="card-header" onclick="toggleCard('${w.id}')">
+            <div class="day-num">${dayNames[dayIdx]}</div>
+            <div class="card-info">
+              <div class="card-title">${w.name} ${ws.completed ? '✓' : ''}</div>
+              <div class="card-subtitle">${exDone}/${exTotal} упражнений${ws.completed ? ' · ГОТОВО' : ''}</div>
+              <div class="card-tags">
+                ${w.tags.map(t => `<span class="tag ${t}">${tagLabel(t)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="exercises">
+            ${w.exercises.map(ex => {
+              const checked = ws.exercises[ex.id] ? 'checked' : '';
+              return `<div class="exercise-item ${checked}" onclick="toggleEx('${w.id}','${ex.id}')">
+                <div class="checkbox">${checked ? '✓' : ''}</div>
+                <div class="ex-info">
+                  <div class="ex-name">${ex.name}</div>
+                  <div class="ex-sets">${ex.sets}</div>
+                </div>
+                <div class="ex-muscle tag ${ex.muscle}">${tagLabel(ex.muscle)}</div>
+              </div>`;
+            }).join('')}
+            <button class="done-btn" onclick="markDone('${w.id}')">
+              ${ws.completed ? '✓ ТРЕНИРОВКА ВЫПОЛНЕНА' : 'ОТМЕТИТЬ КАК ВЫПОЛНЕННУЮ'}
+            </button>
+          </div>
+        </div>`;
+      } else {
+        // Rest day
+        html += `<div class="rest-card">
+          <div class="rest-day-num">${dayNames[dayIdx]}</div>
+          <div class="rest-text">День отдыха · Восстановление</div>
+        </div>`;
+      }
+    });
+
+    html += `</div>`; // week-section
+  });
+
+  list.innerHTML = html;
+  updateStats();
+}
+
+function tagLabel(t) {
+  const map = { shoulder: 'ПЛЕЧИ', tricep: 'ТРИЦЕПС', chest: 'ГРУДЬ', back: 'СПИНА', legs: 'НОГИ' };
+  return map[t] || t;
+}
+
+function toggleCard(id) {
+  const ws = getWState(id);
+  ws.open = !ws.open;
+  saveState(state);
+  renderList();
+}
+
+function toggleEx(wId, exId) {
+  const ws = getWState(wId);
+  ws.exercises[exId] = !ws.exercises[exId];
+  saveState(state);
+  renderList();
+
+  // Auto-check all
+  const w = workouts.find(x => x.id === wId);
+  const allDone = w.exercises.every(ex => ws.exercises[ex.id]);
+  if (allDone && !ws.completed) {
+    showToast('💪 Все упражнения! Нажми «Выполнено»');
+  }
+}
+
+function markDone(id) {
+  const ws = getWState(id);
+  ws.completed = !ws.completed;
+  if (ws.completed) {
+    // Mark all exercises done
+    const w = workouts.find(x => x.id === id);
+    w.exercises.forEach(ex => { ws.exercises[ex.id] = true; });
+    showToast('🔥 Тренировка засчитана!');
+  }
+  saveState(state);
+  renderList();
+}
+
+function updateStats() {
+  const totalDone = workouts.filter(w => getWState(w.id).completed).length;
+  const totalLeft = 36 - totalDone;
+  document.getElementById('statDone').textContent = totalDone;
+  document.getElementById('statLeft').textContent = totalLeft;
+  document.getElementById('progressText').textContent = `${totalDone} / 36`;
+  document.getElementById('progressFill').style.width = `${(totalDone / 36) * 100}%`;
+
+  // Streak: consecutive completed workouts from start
+  let streak = 0;
+  for (let i = 0; i < workouts.length; i++) {
+    if (getWState(workouts[i].id).completed) streak++;
+    else break;
+  }
+  document.getElementById('statStreak').textContent = streak;
+
+  // Current week badge
+  let currentWeek = 1;
+  for (let i = 0; i < workouts.length; i++) {
+    if (!getWState(workouts[i].id).completed) {
+      currentWeek = workouts[i].week;
+      break;
+    }
+  }
+  document.getElementById('currentWeekBadge').textContent = `НЕДЕЛЯ ${currentWeek}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+renderList();
+</script>
+</body>
+</html>
